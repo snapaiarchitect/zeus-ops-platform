@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ZEUS OPS | Admin Dashboard</title>
+  <title>ZEUS OPS | Interactive Demo Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -11,300 +11,1162 @@
     body { font-family: 'Inter', sans-serif; background: #0a0a0f; color: #fff; }
     .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
     .gradient-cyan { background: linear-gradient(135deg, #00d4ff 0%, #00a8cc 100%); }
-    .glow-cyan { box-shadow: 0 0 30px rgba(0,212,255,0.3); }
-    .animate-pulse-slow { animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-    @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-    .slide-in { animation: slideIn 0.5s ease-out; }
+    .glow-cyan { box-shadow: 0 0 30px rgba(0,212,255,0.28); }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-in { animation: slideIn 0.45s ease-out both; }
+    .modal-backdrop { background: rgba(4, 6, 14, 0.78); backdrop-filter: blur(6px); }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0a0a0f; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
   </style>
 </head>
-<body class="min-h-screen">
+<body class="min-h-screen overflow-x-hidden">
   <!-- Header -->
-  <nav class="border-b border-white/10 bg-[#0f0f1b]/80 backdrop-blur-md sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+  <nav class="border-b border-white/10 bg-[#0f0f1b]/90 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl gradient-cyan flex items-center justify-center font-bold text-white">Z</div>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle menu" class="lg:hidden p-2 rounded-lg hover:bg-white/5 text-slate-300 hover:text-white transition-colors">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="w-10 h-10 rounded-xl gradient-cyan flex items-center justify-center font-bold text-slate-950 shadow-lg">Z</div>
         <div>
-          <h1 class="font-bold text-lg">ZEUS OPS</h1>
-          <p class="text-xs text-slate-400">Admin Dashboard</p>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-lg leading-tight">ZEUS OPS</h1>
+            <span class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Interactive Demo</span>
+          </div>
+          <p class="text-xs text-slate-400">Admin Operations Dashboard</p>
         </div>
       </div>
-      <div class="flex items-center gap-4">
-        <button class="p-2 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white transition-colors">
-          <i data-lucide="bell" class="w-5 h-5"></i>
+
+      <div class="flex items-center gap-3 sm:gap-4">
+        <button id="reset-demo-btn" type="button" title="Reset sample data" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-slate-300 border border-white/10 hover:bg-white/5 transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          Reset Demo
         </button>
-        <div class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-500 to-cyan-600 flex items-center justify-center text-sm font-medium">SN</div>
-          <span class="text-sm text-slate-300">Sierra Napier</span>
+
+        <!-- Notifications -->
+        <div class="relative">
+          <button id="notif-btn" type="button" aria-label="Notifications" class="relative p-2 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white transition-colors">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span id="notif-badge" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-cyan-400 ring-2 ring-[#0f0f1b]"></span>
+          </button>
+          <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#121222] border border-white/15 shadow-2xl overflow-hidden z-50">
+            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+              <span class="text-sm font-semibold text-white">Notifications</span>
+              <button id="mark-all-read-btn" type="button" class="text-xs text-cyan-400 hover:text-cyan-300">Mark all read</button>
+            </div>
+            <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-white/5"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-xs font-semibold">SN</div>
+          <span class="hidden sm:inline text-sm text-slate-300">Sierra Napier</span>
         </div>
       </div>
     </div>
   </nav>
 
+  <!-- Mobile sidebar backdrop -->
+  <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/60 z-30 lg:hidden"></div>
+
   <!-- Sidebar + Main Content -->
-  <div class="flex max-w-7xl mx-auto">
+  <div class="flex max-w-7xl mx-auto relative">
     <!-- Sidebar -->
-    <aside class="w-64 min-h-[calc(100vh-80px)] border-r border-white/10 p-4">
-      <nav class="space-y-1">
-        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 top-[69px] lg:top-0 w-64 min-h-[calc(100vh-69px)] bg-[#0c0c16] lg:bg-transparent border-r border-white/10 p-4 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 z-40">
+      <nav id="sidebar-nav" class="space-y-1">
+        <button type="button" data-view="dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left">
           <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
           <span class="font-medium">Dashboard</span>
-        </a>
-        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 hover:text-white transition-colors">
-          <i data-lucide="users" class="w-5 h-5"></i>
-          <span>Leads</span>
-        </a>
-        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 hover:text-white transition-colors">
-          <i data-lucide="contact" class="w-5 h-5"></i>
-          <span>Contacts</span>
-        </a>
-        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 hover:text-white transition-colors">
-          <i data-lucide="calendar" class="w-5 h-5"></i>
-          <span>Bookings</span>
-        </a>
-        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 hover:text-white transition-colors">
-          <i data-lucide="check-square" class="w-5 h-5"></i>
-          <span>Tasks</span>
-        </a>
-        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 hover:text-white transition-colors">
+        </button>
+        <button type="button" data-view="leads" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl transition-colors text-left">
+          <span class="flex items-center gap-3">
+            <i data-lucide="users" class="w-5 h-5"></i>
+            <span>Leads</span>
+          </span>
+          <span id="nav-badge-leads" class="text-xs px-2 py-0.5 rounded-full bg-white/10 text-slate-300">0</span>
+        </button>
+        <button type="button" data-view="contacts" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl transition-colors text-left">
+          <span class="flex items-center gap-3">
+            <i data-lucide="contact" class="w-5 h-5"></i>
+            <span>Contacts</span>
+          </span>
+          <span id="nav-badge-contacts" class="text-xs px-2 py-0.5 rounded-full bg-white/10 text-slate-300">0</span>
+        </button>
+        <button type="button" data-view="bookings" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl transition-colors text-left">
+          <span class="flex items-center gap-3">
+            <i data-lucide="calendar" class="w-5 h-5"></i>
+            <span>Bookings</span>
+          </span>
+          <span id="nav-badge-bookings" class="text-xs px-2 py-0.5 rounded-full bg-white/10 text-slate-300">0</span>
+        </button>
+        <button type="button" data-view="tasks" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl transition-colors text-left">
+          <span class="flex items-center gap-3">
+            <i data-lucide="check-square" class="w-5 h-5"></i>
+            <span>Tasks</span>
+          </span>
+          <span id="nav-badge-tasks" class="text-xs px-2 py-0.5 rounded-full bg-white/10 text-slate-300">0</span>
+        </button>
+        <button type="button" data-view="analytics" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left">
           <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
           <span>Analytics</span>
-        </a>
-        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 hover:text-white transition-colors">
+        </button>
+        <button type="button" data-view="team" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left">
           <i data-lucide="users-2" class="w-5 h-5"></i>
           <span>Team</span>
-        </a>
+        </button>
       </nav>
-    </aside>
 
-    <!-- Main Content -->
-    <main class="flex-1 p-8">
-      <!-- Header -->
-      <div class="flex items-center justify-between mb-8 slide-in">
-        <div>
-          <h2 class="text-3xl font-bold text-white">Dashboard</h2>
-          <p class="text-slate-400 mt-1">Welcome back, Sierra. Here's what's happening today.</p>
-        </div>
-        <div class="flex gap-3">
-          <button class="px-4 py-2 rounded-lg border border-white/10 text-slate-300 hover:bg-white/5 transition-colors">View Leads</button>
-          <button class="px-4 py-2 rounded-lg gradient-cyan text-white font-medium hover:opacity-90 transition-opacity glow-cyan flex items-center gap-2">
-            <i data-lucide="calendar" class="w-4 h-4"></i>
-            Schedule Meeting
+      <div class="mt-6 pt-6 border-t border-white/10">
+        <div class="glass rounded-xl p-3.5 text-xs space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">API Connection</span>
+            <span id="api-pill" class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 font-medium">Demo Mode</span>
+          </div>
+          <p class="text-slate-500 leading-relaxed">Interactive local sandbox. Optionally check a running ZEUS OPS backend.</p>
+          <button id="check-api-btn" type="button" class="w-full py-1.5 rounded-lg border border-white/10 text-slate-300 hover:bg-white/5 transition-colors">
+            Check Local API (:3001)
           </button>
         </div>
       </div>
+    </aside>
 
-      <!-- Stats Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div class="glass rounded-2xl p-6 slide-in" style="animation-delay: 0.1s">
-          <div class="flex items-start justify-between">
-            <div>
-              <p class="text-slate-400 text-sm">Total Leads</p>
-              <p class="text-3xl font-bold text-white mt-2">247</p>
-              <div class="flex items-center mt-2 text-sm text-green-400">
-                <i data-lucide="arrow-up-right" class="w-4 h-4 mr-1"></i>
-                +12%
-              </div>
-            </div>
-            <div class="p-3 rounded-xl bg-cyan-500/10">
-              <i data-lucide="users" class="w-6 h-6 text-cyan-400"></i>
-            </div>
-          </div>
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+      <div id="view-container"></div>
+
+      <!-- Status Bar -->
+      <div id="status-bar" class="mt-8 p-4 rounded-xl bg-green-500/10 border border-green-500/20 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="status-dot" class="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse"></div>
+          <p id="status-text" class="text-sm text-green-300">Demo Mode Active • ZEUS OPS Admin Dashboard • Changes persist in browser storage</p>
         </div>
-
-        <div class="glass rounded-2xl p-6 slide-in" style="animation-delay: 0.2s">
-          <div class="flex items-start justify-between">
-            <div>
-              <p class="text-slate-400 text-sm">Monthly Revenue</p>
-              <p class="text-3xl font-bold text-white mt-2">$42,500</p>
-              <div class="flex items-center mt-2 text-sm text-green-400">
-                <i data-lucide="arrow-up-right" class="w-4 h-4 mr-1"></i>
-                +8%
-              </div>
-            </div>
-            <div class="p-3 rounded-xl bg-green-500/10">
-              <i data-lucide="dollar-sign" class="w-6 h-6 text-green-400"></i>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass rounded-2xl p-6 slide-in" style="animation-delay: 0.3s">
-          <div class="flex items-start justify-between">
-            <div>
-              <p class="text-slate-400 text-sm">Active Tasks</p>
-              <p class="text-3xl font-bold text-white mt-2">18</p>
-              <div class="flex items-center mt-2 text-sm text-slate-400">
-                <span>3 pending</span>
-              </div>
-            </div>
-            <div class="p-3 rounded-xl bg-blue-500/10">
-              <i data-lucide="check-circle" class="w-6 h-6 text-blue-400"></i>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass rounded-2xl p-6 slide-in" style="animation-delay: 0.4s">
-          <div class="flex items-start justify-between">
-            <div>
-              <p class="text-slate-400 text-sm">Upcoming Bookings</p>
-              <p class="text-3xl font-bold text-white mt-2">7</p>
-              <div class="flex items-center mt-2 text-sm text-slate-400">
-                <span>Next 7 days</span>
-              </div>
-            </div>
-            <div class="p-3 rounded-xl bg-purple-500/10">
-              <i data-lucide="calendar" class="w-6 h-6 text-purple-400"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Main Content Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <!-- Pipeline Overview -->
-        <div class="lg:col-span-2 glass rounded-2xl p-6 slide-in" style="animation-delay: 0.5s">
-          <div class="flex items-center justify-between mb-6">
-            <h3 class="text-xl font-semibold text-white">Lead Pipeline</h3>
-            <button class="text-sm text-cyan-400 hover:text-cyan-300">View All</button>
-          </div>
-          <div class="space-y-4">
-            <div class="flex items-center gap-4">
-              <div class="w-24 text-sm text-slate-400">New</div>
-              <div class="flex-1 h-8 bg-white/5 rounded-lg overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-blue-500 to-blue-400 rounded-lg" style="width: 45%"></div>
-              </div>
-              <div class="w-12 text-right text-white font-medium">45</div>
-            </div>
-            <div class="flex items-center gap-4">
-              <div class="w-24 text-sm text-slate-400">Contacted</div>
-              <div class="flex-1 h-8 bg-white/5 rounded-lg overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-lg" style="width: 30%"></div>
-              </div>
-              <div class="w-12 text-right text-white font-medium">30</div>
-            </div>
-            <div class="flex items-center gap-4">
-              <div class="w-24 text-sm text-slate-400">Qualified</div>
-              <div class="flex-1 h-8 bg-white/5 rounded-lg overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-cyan-500 to-cyan-400 rounded-lg" style="width: 25%"></div>
-              </div>
-              <div class="w-12 text-right text-white font-medium">25</div>
-            </div>
-            <div class="flex items-center gap-4">
-              <div class="w-24 text-sm text-slate-400">Proposal</div>
-              <div class="flex-1 h-8 bg-white/5 rounded-lg overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-purple-500 to-purple-400 rounded-lg" style="width: 15%"></div>
-              </div>
-              <div class="w-12 text-right text-white font-medium">15</div>
-            </div>
-            <div class="flex items-center gap-4">
-              <div class="w-24 text-sm text-slate-400">Negotiation</div>
-              <div class="flex-1 h-8 bg-white/5 rounded-lg overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-orange-500 to-orange-400 rounded-lg" style="width: 8%"></div>
-              </div>
-              <div class="w-12 text-right text-white font-medium">8</div>
-            </div>
-            <div class="flex items-center gap-4">
-              <div class="w-24 text-sm text-slate-400">Closed Won</div>
-              <div class="flex-1 h-8 bg-white/5 rounded-lg overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-green-500 to-green-400 rounded-lg" style="width: 12%"></div>
-              </div>
-              <div class="w-12 text-right text-white font-medium">12</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Recent Activity -->
-        <div class="glass rounded-2xl p-6 slide-in" style="animation-delay: 0.6s">
-          <h3 class="text-xl font-semibold text-white mb-6">Recent Activity</h3>
-          <div class="space-y-4 max-h-96 overflow-y-auto">
-            <div class="flex gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors">
-              <div class="w-8 h-8 rounded-full bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
-                <i data-lucide="clock" class="w-4 h-4 text-cyan-400"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-sm text-slate-300">New lead assigned to Alex</p>
-                <p class="text-xs text-slate-500 mt-1">Alex Chen • 2 min ago</p>
-              </div>
-            </div>
-            <div class="flex gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors">
-              <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
-                <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-sm text-slate-300">Task completed: Website audit</p>
-                <p class="text-xs text-slate-500 mt-1">Sarah Johnson • 15 min ago</p>
-              </div>
-            </div>
-            <div class="flex gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors">
-              <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-                <i data-lucide="calendar" class="w-4 h-4 text-purple-400"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-sm text-slate-300">Meeting scheduled with Acme Corp</p>
-                <p class="text-xs text-slate-500 mt-1">You • 1 hour ago</p>
-              </div>
-            </div>
-            <div class="flex gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors">
-              <div class="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
-                <i data-lucide="dollar-sign" class="w-4 h-4 text-yellow-400"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-sm text-slate-300">Payment received: $5,000</p>
-                <p class="text-xs text-slate-500 mt-1">System • 3 hours ago</p>
-              </div>
-            </div>
-            <div class="flex gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors">
-              <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
-                <i data-lucide="users" class="w-4 h-4 text-blue-400"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-sm text-slate-300">New contact added: TechStart Inc</p>
-                <p class="text-xs text-slate-500 mt-1">Mike Ross • 5 hours ago</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick Actions -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-        <div class="glass rounded-2xl p-6 border-cyan-500/20 slide-in" style="animation-delay: 0.7s">
-          <div class="p-3 rounded-xl bg-cyan-500/10 w-fit mb-4">
-            <i data-lucide="users" class="w-6 h-6 text-cyan-400"></i>
-          </div>
-          <h4 class="text-lg font-semibold text-white mb-2">Add New Lead</h4>
-          <p class="text-sm text-slate-400 mb-4">Manually add a prospect to the CRM</p>
-          <button class="w-full py-2.5 rounded-lg gradient-cyan text-white font-medium hover:opacity-90 transition-opacity">Create Lead</button>
-        </div>
-
-        <div class="glass rounded-2xl p-6 border-purple-500/20 slide-in" style="animation-delay: 0.8s">
-          <div class="p-3 rounded-xl bg-purple-500/10 w-fit mb-4">
-            <i data-lucide="calendar" class="w-6 h-6 text-purple-400"></i>
-          </div>
-          <h4 class="text-lg font-semibold text-white mb-2">Schedule Meeting</h4>
-          <p class="text-sm text-slate-400 mb-4">Book a discovery call with a prospect</p>
-          <button class="w-full py-2.5 rounded-lg border border-purple-500/50 text-purple-400 font-medium hover:bg-purple-500/10 transition-colors">Book Now</button>
-        </div>
-
-        <div class="glass rounded-2xl p-6 border-green-500/20 slide-in" style="animation-delay: 0.9s">
-          <div class="p-3 rounded-xl bg-green-500/10 w-fit mb-4">
-            <i data-lucide="check-circle" class="w-6 h-6 text-green-400"></i>
-          </div>
-          <h4 class="text-lg font-semibold text-white mb-2">Create Task</h4>
-          <p class="text-sm text-slate-400 mb-4">Assign work to team members</p>
-          <button class="w-full py-2.5 rounded-lg border border-green-500/50 text-green-400 font-medium hover:bg-green-500/10 transition-colors">New Task</button>
-        </div>
-      </div>
-
-      <!-- Live Status Indicator -->
-      <div class="mt-8 p-4 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center gap-3">
-        <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
-        <p class="text-sm text-green-400">System Operational • ZEUS OPS Dashboard v1.0 • 112 files deployed</p>
+        <span id="status-meta" class="text-xs text-slate-400"></span>
       </div>
     </main>
   </div>
 
+  <!-- Modal Container -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-lg rounded-2xl bg-[#121222] border border-white/15 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+        <h3 id="modal-title" class="text-lg font-semibold text-white"></h3>
+        <button id="modal-close-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-[#121222] border border-cyan-500/40 text-sm text-white shadow-2xl flex items-center gap-2.5">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-400"></i>
+    <span id="toast-message"></span>
+  </div>
+
   <script>
-    lucide.createIcons();
+    (function () {
+      const STORAGE_KEY = 'zeus_ops_demo_state_v1';
+
+      const PIPELINE_STAGES = [
+        { key: 'new', label: 'New', bar: 'from-blue-500 to-blue-400', badge: 'bg-blue-500/15 text-blue-300' },
+        { key: 'contacted', label: 'Contacted', bar: 'from-yellow-500 to-yellow-400', badge: 'bg-yellow-500/15 text-yellow-300' },
+        { key: 'qualified', label: 'Qualified', bar: 'from-cyan-500 to-cyan-400', badge: 'bg-cyan-500/15 text-cyan-300' },
+        { key: 'proposal', label: 'Proposal', bar: 'from-purple-500 to-purple-400', badge: 'bg-purple-500/15 text-purple-300' },
+        { key: 'negotiation', label: 'Negotiation', bar: 'from-orange-500 to-orange-400', badge: 'bg-orange-500/15 text-orange-300' },
+        { key: 'closed_won', label: 'Closed Won', bar: 'from-green-500 to-green-400', badge: 'bg-green-500/15 text-green-300' },
+      ];
+
+      function isoOffsetDays(days, hour = 14) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        d.setHours(hour, 0, 0, 0);
+        return d.toISOString();
+      }
+
+      function createDefaultState() {
+        return {
+          currentView: 'dashboard',
+          leadFilter: 'all',
+          taskFilter: 'all',
+          leads: [
+            { id: 'L-101', name: 'Jordan Lee', email: 'jordan@northwind-demo.test', company: 'Northwind Demo', status: 'new', value: 5000, priority: 'medium', source: 'Website', owner: 'Sierra Napier' },
+            { id: 'L-102', name: 'Quinn Adams', email: 'quinn@stark-demo.test', company: 'Stark Demo', status: 'new', value: 15000, priority: 'high', source: 'Website', owner: 'Orion Hale' },
+            { id: 'L-103', name: 'Sam Patel', email: 'sam@contoso-demo.test', company: 'Contoso Demo', status: 'contacted', value: 7500, priority: 'medium', source: 'LinkedIn', owner: 'Orion Hale' },
+            { id: 'L-104', name: 'Avery Nguyen', email: 'avery@wayne-demo.test', company: 'Wayne Demo', status: 'contacted', value: 15000, priority: 'medium', source: 'Cold Email', owner: 'Sierra Napier' },
+            { id: 'L-105', name: 'Alex Kim', email: 'alex@globex-demo.test', company: 'Globex Demo', status: 'qualified', value: 15000, priority: 'high', source: 'Referral', owner: 'Sierra Napier' },
+            { id: 'L-106', name: 'Riley Chen', email: 'riley@initech-demo.test', company: 'Initech Demo', status: 'proposal', value: 5000, priority: 'high', source: 'Website', owner: 'Orion Hale' },
+            { id: 'L-107', name: 'Taylor Brooks', email: 'taylor@umbrella-demo.test', company: 'Umbrella Demo', status: 'negotiation', value: 15000, priority: 'high', source: 'LinkedIn', owner: 'Sierra Napier' },
+            { id: 'L-108', name: 'Morgan Diaz', email: 'morgan@hooli-demo.test', company: 'Hooli Demo', status: 'closed_won', value: 5000, priority: 'high', source: 'Referral', owner: 'Sierra Napier' },
+            { id: 'L-109', name: 'Drew Singh', email: 'drew@piedpiper-demo.test', company: 'Pied Piper Demo', status: 'closed_won', value: 15000, priority: 'medium', source: 'Website', owner: 'Orion Hale' },
+            { id: 'L-110', name: 'Casey Rivera', email: 'client@acme-demo.test', company: 'Acme Demo Co', status: 'closed_won', value: 5000, priority: 'high', source: 'Referral', owner: 'Sierra Napier' },
+          ],
+          contacts: [
+            { id: 'C-201', name: 'Casey Rivera', role: 'COO', company: 'Acme Demo Co', email: 'client@acme-demo.test', isClient: true, tier: 'Growth ($5,000/mo)', ltv: 30000 },
+            { id: 'C-202', name: 'Morgan Diaz', role: 'Head of Ops', company: 'Hooli Demo', email: 'morgan@hooli-demo.test', isClient: true, tier: 'Growth ($5,000/mo)', ltv: 25000 },
+            { id: 'C-203', name: 'Drew Singh', role: 'CEO', company: 'Pied Piper Demo', email: 'drew@piedpiper-demo.test', isClient: true, tier: 'Enterprise ($15,000/mo)', ltv: 60000 },
+            { id: 'C-204', name: 'Alex Kim', role: 'VP Operations', company: 'Globex Demo', email: 'alex@globex-demo.test', isClient: false, tier: 'Prospect', ltv: 0 },
+            { id: 'C-205', name: 'Riley Chen', role: 'Director of Strategy', company: 'Initech Demo', email: 'riley@initech-demo.test', isClient: false, tier: 'Prospect', ltv: 0 },
+            { id: 'C-206', name: 'Taylor Brooks', role: 'Chief of Staff', company: 'Umbrella Demo', email: 'taylor@umbrella-demo.test', isClient: false, tier: 'Prospect', ltv: 0 },
+          ],
+          bookings: [
+            { id: 'B-301', title: 'Discovery Call', company: 'Northwind Demo', contact: 'Jordan Lee', type: 'discovery', scheduledAt: isoOffsetDays(1, 10), duration: 30, status: 'scheduled' },
+            { id: 'B-302', title: 'Strategy Session', company: 'Globex Demo', contact: 'Alex Kim', type: 'strategy', scheduledAt: isoOffsetDays(2, 14), duration: 60, status: 'scheduled' },
+            { id: 'B-303', title: 'Proposal Review', company: 'Initech Demo', contact: 'Riley Chen', type: 'demo', scheduledAt: isoOffsetDays(3, 11), duration: 45, status: 'scheduled' },
+            { id: 'B-304', title: 'Weekly Check-in', company: 'Acme Demo Co', contact: 'Casey Rivera', type: 'check_in', scheduledAt: isoOffsetDays(4, 15), duration: 30, status: 'scheduled' },
+            { id: 'B-305', title: 'Kickoff Sprint', company: 'Hooli Demo', contact: 'Morgan Diaz', type: 'consultation', scheduledAt: isoOffsetDays(-2, 13), duration: 60, status: 'completed' },
+          ],
+          tasks: [
+            { id: 'T-401', title: 'Prepare AI opportunity assessment — Globex Demo', assignee: 'Sierra Napier', priority: 'high', status: 'in_progress', dueDate: isoOffsetDays(2), hours: 4 },
+            { id: 'T-402', title: 'Send Growth tier proposal to Initech Demo', assignee: 'Orion Hale', priority: 'urgent', status: 'todo', dueDate: isoOffsetDays(1), hours: 3 },
+            { id: 'T-403', title: 'Weekly status report — Acme Demo Co', assignee: 'Sierra Napier', priority: 'medium', status: 'todo', dueDate: isoOffsetDays(3), hours: 2 },
+            { id: 'T-404', title: 'Publish blog post: 48-hour AI ops sprint', assignee: 'Orion Hale', priority: 'low', status: 'review', dueDate: isoOffsetDays(5), hours: 5 },
+            { id: 'T-405', title: 'Follow up with Umbrella Demo on SOW redlines', assignee: 'Sierra Napier', priority: 'high', status: 'blocked', dueDate: isoOffsetDays(4), hours: 2 },
+            { id: 'T-406', title: 'Configure Supabase RLS policies & admin bootstrap', assignee: 'Orion Hale', priority: 'high', status: 'done', dueDate: isoOffsetDays(-1), hours: 3 },
+          ],
+          team: [
+            { name: 'Sierra Napier', role: 'Founder & Lead Operator', email: 'admin@zeusops.test', initials: 'SN', capacityHours: 40 },
+            { name: 'Orion Hale', role: 'Senior AI Operations Specialist', email: 'operator@zeusops.test', initials: 'OH', capacityHours: 40 },
+          ],
+          activities: [
+            { id: 'A-1', icon: 'users', color: 'cyan', text: 'New lead captured: Stark Demo ($15,000)', actor: 'Website Form', time: '5 min ago' },
+            { id: 'A-2', icon: 'check-circle', color: 'green', text: 'Task completed: Configure Supabase RLS policies', actor: 'Orion Hale', time: '22 min ago' },
+            { id: 'A-3', icon: 'calendar', color: 'purple', text: 'Strategy session scheduled with Globex Demo', actor: 'Sierra Napier', time: '1 hour ago' },
+            { id: 'A-4', icon: 'dollar-sign', color: 'yellow', text: 'Active subscription: Acme Demo Co ($5,000/mo)', actor: 'Billing', time: '3 hours ago' },
+            { id: 'A-5', icon: 'contact', color: 'blue', text: 'Contact updated: Taylor Brooks (Umbrella Demo)', actor: 'Sierra Napier', time: '5 hours ago' },
+          ],
+          notifications: [
+            { id: 'N-1', title: 'New website lead', body: 'Quinn Adams (Stark Demo) submitted a Growth inquiry.', time: '5m ago', read: false },
+            { id: 'N-2', title: 'Proposal due tomorrow', body: 'Send Growth tier proposal to Initech Demo.', time: '1h ago', read: false },
+            { id: 'N-3', title: 'RLS security verified', body: 'All Postgres tables have row-level security enabled.', time: '3h ago', read: true },
+          ],
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.leads)) return createDefaultState();
+          return parsed;
+        } catch {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let toastTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota / private mode errors
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatCurrency(num) {
+        return '$' + Number(num || 0).toLocaleString();
+      }
+
+      function formatDate(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return 'TBD';
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-message').textContent = message;
+        toast.classList.remove('hidden');
+        refreshIcons();
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+      }
+
+      function getMetrics() {
+        const totalLeads = state.leads.length;
+        const wonLeads = state.leads.filter((l) => l.status === 'closed_won');
+        const mrr = wonLeads.reduce((sum, l) => sum + Number(l.value || 0), 0);
+        const openPipelineValue = state.leads
+          .filter((l) => l.status !== 'closed_won')
+          .reduce((sum, l) => sum + Number(l.value || 0), 0);
+        const activeTasks = state.tasks.filter((t) => t.status === 'in_progress').length;
+        const pendingTasks = state.tasks.filter((t) => ['todo', 'review', 'blocked'].includes(t.status)).length;
+        const now = Date.now();
+        const weekAhead = now + 7 * 86400000;
+        const upcomingBookings = state.bookings.filter((b) => {
+          const ts = new Date(b.scheduledAt).getTime();
+          return b.status === 'scheduled' && ts >= now && ts <= weekAhead;
+        }).length;
+        const conversionRate = totalLeads ? Math.round((wonLeads.length / totalLeads) * 100) : 0;
+
+        const stageCounts = PIPELINE_STAGES.map((stage) => {
+          const count = state.leads.filter((l) => l.status === stage.key).length;
+          const pct = totalLeads ? Math.round((count / totalLeads) * 100) : 0;
+          return { ...stage, count, pct };
+        });
+
+        return { totalLeads, mrr, openPipelineValue, activeTasks, pendingTasks, upcomingBookings, conversionRate, stageCounts };
+      }
+
+      function renderNotifications() {
+        const unreadCount = state.notifications.filter((n) => !n.read).length;
+        const badge = document.getElementById('notif-badge');
+        badge.classList.toggle('hidden', unreadCount === 0);
+
+        const list = document.getElementById('notif-list');
+        if (!state.notifications.length) {
+          list.innerHTML = '<p class="p-4 text-xs text-slate-400 text-center">No notifications</p>';
+          return;
+        }
+        list.innerHTML = state.notifications
+          .map((n) => `
+            <div class="p-3.5 hover:bg-white/5 transition-colors ${n.read ? 'opacity-65' : ''}">
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-sm font-medium text-white">${escapeHtml(n.title)}</p>
+                <span class="text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(n.time)}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">${escapeHtml(n.body)}</p>
+            </div>
+          `)
+          .join('');
+      }
+
+      function renderNav() {
+        document.getElementById('nav-badge-leads').textContent = state.leads.length;
+        document.getElementById('nav-badge-contacts').textContent = state.contacts.length;
+        document.getElementById('nav-badge-bookings').textContent = state.bookings.filter((b) => b.status === 'scheduled').length;
+        document.getElementById('nav-badge-tasks').textContent = state.tasks.filter((t) => t.status !== 'done').length;
+
+        document.querySelectorAll('.nav-item').forEach((btn) => {
+          const active = btn.dataset.view === state.currentView;
+          btn.classList.toggle('bg-cyan-500/10', active);
+          btn.classList.toggle('text-cyan-400', active);
+          btn.classList.toggle('border', active);
+          btn.classList.toggle('border-cyan-500/20', active);
+          btn.classList.toggle('text-slate-400', !active);
+          btn.classList.toggle('hover:bg-white/5', !active);
+          btn.classList.toggle('hover:text-white', !active);
+        });
+
+        const m = getMetrics();
+        document.getElementById('status-meta').textContent =
+          `${m.totalLeads} leads • ${state.tasks.length} tasks • ${formatCurrency(m.mrr)}/mo active MRR`;
+      }
+
+      function renderDashboardView() {
+        const m = getMetrics();
+        const activityColors = {
+          cyan: 'bg-cyan-500/20 text-cyan-400',
+          green: 'bg-green-500/20 text-green-400',
+          purple: 'bg-purple-500/20 text-purple-400',
+          yellow: 'bg-yellow-500/20 text-yellow-400',
+          blue: 'bg-blue-500/20 text-blue-400',
+        };
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-8 slide-in">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-bold text-white">Dashboard</h2>
+              <p class="text-slate-400 mt-1">Welcome back, Sierra. Here's your live ZEUS OPS overview.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button type="button" data-action="go-view" data-target="leads" class="px-4 py-2 rounded-lg border border-white/10 text-slate-300 hover:bg-white/5 transition-colors">View Leads</button>
+              <button type="button" data-action="open-modal" data-modal="booking" class="px-4 py-2 rounded-lg gradient-cyan text-slate-950 font-semibold hover:opacity-90 transition-opacity glow-cyan flex items-center gap-2">
+                <i data-lucide="calendar" class="w-4 h-4"></i>
+                Schedule Meeting
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+            <div class="glass rounded-2xl p-6 slide-in" style="animation-delay: 0.05s">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-slate-400 text-sm">Total Leads</p>
+                  <p class="text-3xl font-bold text-white mt-2">${m.totalLeads}</p>
+                  <div class="flex items-center mt-2 text-sm text-cyan-400">
+                    <span>${m.conversionRate}% closed won</span>
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-cyan-500/10">
+                  <i data-lucide="users" class="w-6 h-6 text-cyan-400"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass rounded-2xl p-6 slide-in" style="animation-delay: 0.1s">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-slate-400 text-sm">Monthly Revenue</p>
+                  <p class="text-3xl font-bold text-white mt-2">${formatCurrency(m.mrr)}</p>
+                  <div class="flex items-center mt-2 text-sm text-green-400">
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 mr-1"></i>
+                    ${formatCurrency(m.openPipelineValue)} open pipeline
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-green-500/10">
+                  <i data-lucide="dollar-sign" class="w-6 h-6 text-green-400"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass rounded-2xl p-6 slide-in" style="animation-delay: 0.15s">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-slate-400 text-sm">Active Tasks</p>
+                  <p class="text-3xl font-bold text-white mt-2">${m.activeTasks}</p>
+                  <div class="flex items-center mt-2 text-sm text-slate-400">
+                    <span>${m.pendingTasks} pending / in review</span>
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-blue-500/10">
+                  <i data-lucide="check-circle" class="w-6 h-6 text-blue-400"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass rounded-2xl p-6 slide-in" style="animation-delay: 0.2s">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-slate-400 text-sm">Upcoming Bookings</p>
+                  <p class="text-3xl font-bold text-white mt-2">${m.upcomingBookings}</p>
+                  <div class="flex items-center mt-2 text-sm text-slate-400">
+                    <span>Next 7 days</span>
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-purple-500/10">
+                  <i data-lucide="calendar" class="w-6 h-6 text-purple-400"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 glass rounded-2xl p-6 slide-in" style="animation-delay: 0.25s">
+              <div class="flex items-center justify-between mb-6">
+                <div>
+                  <h3 class="text-xl font-semibold text-white">Lead Pipeline</h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Proportional distribution across all ${m.totalLeads} leads</p>
+                </div>
+                <button type="button" data-action="go-view" data-target="leads" class="text-sm text-cyan-400 hover:text-cyan-300">View All</button>
+              </div>
+              <div class="space-y-4">
+                ${m.stageCounts.map((s) => `
+                  <div class="flex items-center gap-4">
+                    <div class="w-24 text-sm text-slate-400">${s.label}</div>
+                    <div class="flex-1 h-8 bg-white/5 rounded-lg overflow-hidden">
+                      <div class="h-full bg-gradient-to-r ${s.bar} rounded-lg transition-all duration-500" style="width: ${s.pct}%"></div>
+                    </div>
+                    <div class="w-20 text-right text-sm text-white font-medium">${s.count} <span class="text-xs text-slate-500">(${s.pct}%)</span></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="glass rounded-2xl p-6 slide-in" style="animation-delay: 0.3s">
+              <h3 class="text-xl font-semibold text-white mb-5">Recent Activity</h3>
+              <div class="space-y-3 max-h-96 overflow-y-auto pr-1">
+                ${state.activities.slice(0, 8).map((a) => `
+                  <div class="flex gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors">
+                    <div class="w-8 h-8 rounded-full ${(activityColors[a.color] || activityColors.cyan)} flex items-center justify-center flex-shrink-0">
+                      <i data-lucide="${escapeHtml(a.icon)}" class="w-4 h-4"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <p class="text-sm text-slate-200 leading-snug">${escapeHtml(a.text)}</p>
+                      <p class="text-xs text-slate-500 mt-1">${escapeHtml(a.actor)} • ${escapeHtml(a.time)}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+            <div class="glass rounded-2xl p-6 border-cyan-500/20 slide-in" style="animation-delay: 0.35s">
+              <div class="p-3 rounded-xl bg-cyan-500/10 w-fit mb-4">
+                <i data-lucide="users" class="w-6 h-6 text-cyan-400"></i>
+              </div>
+              <h4 class="text-lg font-semibold text-white mb-2">Add New Lead</h4>
+              <p class="text-sm text-slate-400 mb-4">Manually add a prospect to the CRM pipeline</p>
+              <button type="button" data-action="open-modal" data-modal="lead" class="w-full py-2.5 rounded-lg gradient-cyan text-slate-950 font-semibold hover:opacity-90 transition-opacity">Create Lead</button>
+            </div>
+
+            <div class="glass rounded-2xl p-6 border-purple-500/20 slide-in" style="animation-delay: 0.4s">
+              <div class="p-3 rounded-xl bg-purple-500/10 w-fit mb-4">
+                <i data-lucide="calendar" class="w-6 h-6 text-purple-400"></i>
+              </div>
+              <h4 class="text-lg font-semibold text-white mb-2">Schedule Meeting</h4>
+              <p class="text-sm text-slate-400 mb-4">Book a discovery or strategy call with a prospect</p>
+              <button type="button" data-action="open-modal" data-modal="booking" class="w-full py-2.5 rounded-lg border border-purple-500/50 text-purple-300 font-medium hover:bg-purple-500/10 transition-colors">Book Now</button>
+            </div>
+
+            <div class="glass rounded-2xl p-6 border-green-500/20 slide-in" style="animation-delay: 0.45s">
+              <div class="p-3 rounded-xl bg-green-500/10 w-fit mb-4">
+                <i data-lucide="check-circle" class="w-6 h-6 text-green-400"></i>
+              </div>
+              <h4 class="text-lg font-semibold text-white mb-2">Create Task</h4>
+              <p class="text-sm text-slate-400 mb-4">Assign operations work to team members</p>
+              <button type="button" data-action="open-modal" data-modal="task" class="w-full py-2.5 rounded-lg border border-green-500/50 text-green-300 font-medium hover:bg-green-500/10 transition-colors">New Task</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderLeadsView() {
+        const filtered = state.leadFilter === 'all'
+          ? state.leads
+          : state.leads.filter((l) => l.status === state.leadFilter);
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6 slide-in">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-bold text-white">Leads</h2>
+              <p class="text-slate-400 mt-1">Manage CRM prospects and advance pipeline stages.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <select id="lead-status-filter" class="bg-[#121222] border border-white/15 rounded-lg px-3 py-2 text-sm text-slate-200">
+                <option value="all" ${state.leadFilter === 'all' ? 'selected' : ''}>All Stages (${state.leads.length})</option>
+                ${PIPELINE_STAGES.map((s) => `<option value="${s.key}" ${state.leadFilter === s.key ? 'selected' : ''}>${s.label}</option>`).join('')}
+              </select>
+              <button type="button" data-action="open-modal" data-modal="lead" class="px-4 py-2 rounded-lg gradient-cyan text-slate-950 font-semibold flex items-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Add Lead
+              </button>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl overflow-hidden slide-in">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-white/10 text-xs uppercase tracking-wider text-slate-400">
+                    <th class="py-3.5 px-5">Lead</th>
+                    <th class="py-3.5 px-4">Company</th>
+                    <th class="py-3.5 px-4">Stage</th>
+                    <th class="py-3.5 px-4">Est. Value</th>
+                    <th class="py-3.5 px-4">Source</th>
+                    <th class="py-3.5 px-4">Owner</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5 text-sm">
+                  ${filtered.map((lead) => `
+                    <tr class="hover:bg-white/[0.03]">
+                      <td class="py-3.5 px-5">
+                        <p class="font-medium text-white">${escapeHtml(lead.name)}</p>
+                        <p class="text-xs text-slate-400">${escapeHtml(lead.email)}</p>
+                      </td>
+                      <td class="py-3.5 px-4 text-slate-300">${escapeHtml(lead.company)}</td>
+                      <td class="py-3.5 px-4">
+                        <select data-lead-id="${escapeHtml(lead.id)}" class="lead-stage-select bg-[#121222] border border-white/15 rounded-lg px-2.5 py-1 text-xs text-slate-200">
+                          ${PIPELINE_STAGES.map((s) => `<option value="${s.key}" ${lead.status === s.key ? 'selected' : ''}>${s.label}</option>`).join('')}
+                        </select>
+                      </td>
+                      <td class="py-3.5 px-4 font-medium text-green-300">${formatCurrency(lead.value)}/mo</td>
+                      <td class="py-3.5 px-4 text-slate-400">${escapeHtml(lead.source)}</td>
+                      <td class="py-3.5 px-4 text-slate-300">${escapeHtml(lead.owner)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderContactsView() {
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6 slide-in">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-bold text-white">Contacts</h2>
+              <p class="text-slate-400 mt-1">Active client accounts and qualified executive contacts.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 slide-in">
+            ${state.contacts.map((c) => `
+              <div class="glass rounded-2xl p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 class="font-semibold text-white">${escapeHtml(c.name)}</h3>
+                      <p class="text-xs text-slate-400">${escapeHtml(c.role)} • ${escapeHtml(c.company)}</p>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs ${c.isClient ? 'bg-green-500/15 text-green-300' : 'bg-slate-500/20 text-slate-300'}">${c.isClient ? 'Client' : 'Prospect'}</span>
+                  </div>
+                  <p class="text-xs text-cyan-400 mt-3">${escapeHtml(c.email)}</p>
+                </div>
+                <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+                  <span class="text-slate-400">${escapeHtml(c.tier)}</span>
+                  <span class="text-white font-medium">${c.ltv ? `LTV ${formatCurrency(c.ltv)}` : 'Pipeline'}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderBookingsView() {
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6 slide-in">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-bold text-white">Bookings</h2>
+              <p class="text-slate-400 mt-1">Discovery calls, strategy sessions, and client check-ins.</p>
+            </div>
+            <button type="button" data-action="open-modal" data-modal="booking" class="px-4 py-2 rounded-lg gradient-cyan text-slate-950 font-semibold flex items-center gap-2">
+              <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+              Schedule Meeting
+            </button>
+          </div>
+          <div class="space-y-3 slide-in">
+            ${state.bookings.map((b) => `
+              <div class="glass rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <div class="p-3 rounded-xl bg-purple-500/15 text-purple-300">
+                    <i data-lucide="calendar" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-semibold text-white">${escapeHtml(b.title)} — ${escapeHtml(b.company)}</h3>
+                    <p class="text-sm text-slate-400">${escapeHtml(b.contact)} • ${formatDate(b.scheduledAt)} • ${b.duration} min</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="px-2.5 py-1 rounded-full text-xs capitalize ${b.status === 'completed' ? 'bg-green-500/15 text-green-300' : b.status === 'cancelled' ? 'bg-red-500/15 text-red-300' : 'bg-cyan-500/15 text-cyan-300'}">${escapeHtml(b.status)}</span>
+                  ${b.status === 'scheduled' ? `<button type="button" data-action="complete-booking" data-id="${escapeHtml(b.id)}" class="px-3 py-1.5 rounded-lg text-xs border border-white/15 text-slate-200 hover:bg-white/5">Mark Completed</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderTasksView() {
+        const filtered = state.taskFilter === 'all'
+          ? state.tasks
+          : state.tasks.filter((t) => t.status === state.taskFilter);
+
+        const statusOptions = [
+          { key: 'todo', label: 'To Do' },
+          { key: 'in_progress', label: 'In Progress' },
+          { key: 'review', label: 'Review' },
+          { key: 'blocked', label: 'Blocked' },
+          { key: 'done', label: 'Done' },
+        ];
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6 slide-in">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-bold text-white">Tasks</h2>
+              <p class="text-slate-400 mt-1">Track deliverables across client and internal sprints.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <select id="task-status-filter" class="bg-[#121222] border border-white/15 rounded-lg px-3 py-2 text-sm text-slate-200">
+                <option value="all" ${state.taskFilter === 'all' ? 'selected' : ''}>All Tasks (${state.tasks.length})</option>
+                ${statusOptions.map((s) => `<option value="${s.key}" ${state.taskFilter === s.key ? 'selected' : ''}>${s.label}</option>`).join('')}
+              </select>
+              <button type="button" data-action="open-modal" data-modal="task" class="px-4 py-2 rounded-lg gradient-cyan text-slate-950 font-semibold flex items-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                New Task
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3 slide-in">
+            ${filtered.map((t) => `
+              <div class="glass rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[11px] uppercase font-semibold ${t.priority === 'urgent' ? 'bg-red-500/20 text-red-300' : t.priority === 'high' ? 'bg-orange-500/20 text-orange-300' : 'bg-slate-500/20 text-slate-300'}">${escapeHtml(t.priority)}</span>
+                    <h3 class="font-medium text-white ${t.status === 'done' ? 'line-through text-slate-400' : ''}">${escapeHtml(t.title)}</h3>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1.5">${escapeHtml(t.assignee)} • ${t.hours}h est. • Due ${new Date(t.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
+                </div>
+                <select data-task-id="${escapeHtml(t.id)}" class="task-status-select bg-[#121222] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-slate-200">
+                  ${statusOptions.map((s) => `<option value="${s.key}" ${t.status === s.key ? 'selected' : ''}>${s.label}</option>`).join('')}
+                </select>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderAnalyticsView() {
+        const m = getMetrics();
+        const completedTasks = state.tasks.filter((t) => t.status === 'done').length;
+        const completionPct = state.tasks.length ? Math.round((completedTasks / state.tasks.length) * 100) : 0;
+
+        const sources = {};
+        state.leads.forEach((l) => {
+          sources[l.source] = (sources[l.source] || 0) + 1;
+        });
+
+        return `
+          <div class="mb-6 slide-in">
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">Analytics</h2>
+            <p class="text-slate-400 mt-1">Real-time rollup calculated from demo CRM and task data.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6 slide-in">
+            <div class="glass rounded-2xl p-6">
+              <p class="text-sm text-slate-400">Active MRR</p>
+              <p class="text-3xl font-bold text-green-400 mt-2">${formatCurrency(m.mrr)}</p>
+              <p class="text-xs text-slate-500 mt-2">ARR projection: ${formatCurrency(m.mrr * 12)}</p>
+            </div>
+            <div class="glass rounded-2xl p-6">
+              <p class="text-sm text-slate-400">Open Pipeline Value</p>
+              <p class="text-3xl font-bold text-cyan-400 mt-2">${formatCurrency(m.openPipelineValue)}</p>
+              <p class="text-xs text-slate-500 mt-2">Win rate: ${m.conversionRate}%</p>
+            </div>
+            <div class="glass rounded-2xl p-6">
+              <p class="text-sm text-slate-400">Task Completion</p>
+              <p class="text-3xl font-bold text-purple-400 mt-2">${completionPct}%</p>
+              <p class="text-xs text-slate-500 mt-2">${completedTasks} of ${state.tasks.length} tasks done</p>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-6 slide-in">
+            <h3 class="text-lg font-semibold text-white mb-4">Leads by Acquisition Source</h3>
+            <div class="space-y-3">
+              ${Object.entries(sources).map(([src, count]) => {
+                const pct = m.totalLeads ? Math.round((count / m.totalLeads) * 100) : 0;
+                return `
+                  <div class="flex items-center gap-4">
+                    <div class="w-28 text-sm text-slate-300">${escapeHtml(src)}</div>
+                    <div class="flex-1 h-7 bg-white/5 rounded-lg overflow-hidden">
+                      <div class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg" style="width: ${pct}%"></div>
+                    </div>
+                    <div class="w-20 text-right text-sm text-white">${count} (${pct}%)</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderTeamView() {
+        return `
+          <div class="mb-6 slide-in">
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">Team Workload</h2>
+            <p class="text-slate-400 mt-1">Operator capacity computed from active assigned tasks.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 slide-in">
+            ${state.team.map((member) => {
+              const memberTasks = state.tasks.filter((t) => t.assignee === member.name && t.status !== 'done');
+              const assignedHours = memberTasks.reduce((sum, t) => sum + Number(t.hours || 0), 0);
+              const util = Math.min(100, Math.round((assignedHours / member.capacityHours) * 100));
+              return `
+                <div class="glass rounded-2xl p-6 space-y-4">
+                  <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full gradient-cyan text-slate-950 font-bold flex items-center justify-center">${escapeHtml(member.initials)}</div>
+                    <div>
+                      <h3 class="text-lg font-semibold text-white">${escapeHtml(member.name)}</h3>
+                      <p class="text-sm text-slate-400">${escapeHtml(member.role)}</p>
+                      <p class="text-xs text-cyan-400">${escapeHtml(member.email)}</p>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs text-slate-400 mb-1.5">
+                      <span>Open Tasks: ${memberTasks.length} (${assignedHours}h allocated)</span>
+                      <span>${util}% of ${member.capacityHours}h/wk</span>
+                    </div>
+                    <div class="h-2.5 bg-white/10 rounded-full overflow-hidden">
+                      <div class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full" style="width: ${util}%"></div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function render() {
+        renderNav();
+        renderNotifications();
+
+        const container = document.getElementById('view-container');
+        switch (state.currentView) {
+          case 'leads': container.innerHTML = renderLeadsView(); break;
+          case 'contacts': container.innerHTML = renderContactsView(); break;
+          case 'bookings': container.innerHTML = renderBookingsView(); break;
+          case 'tasks': container.innerHTML = renderTasksView(); break;
+          case 'analytics': container.innerHTML = renderAnalyticsView(); break;
+          case 'team': container.innerHTML = renderTeamView(); break;
+          default: container.innerHTML = renderDashboardView();
+        }
+        refreshIcons();
+      }
+
+      function openModal(type) {
+        const root = document.getElementById('modal-root');
+        const title = document.getElementById('modal-title');
+        const body = document.getElementById('modal-body');
+
+        if (type === 'lead') {
+          title.textContent = 'Create New Lead';
+          body.innerHTML = `
+            <form id="create-lead-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Full Name</label>
+                  <input name="name" required placeholder="Alex Morgan" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Company</label>
+                  <input name="company" required placeholder="Acme Corp" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Email</label>
+                  <input name="email" type="email" required placeholder="alex@acme.example" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Est. Monthly Value ($)</label>
+                  <select name="value" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+                    <option value="2500">Pilot — $2,500/mo</option>
+                    <option value="5000" selected>Growth — $5,000/mo</option>
+                    <option value="15000">Enterprise — $15,000/mo</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Source</label>
+                  <select name="source" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+                    <option>Website</option>
+                    <option>LinkedIn</option>
+                    <option>Referral</option>
+                    <option>Cold Email</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Owner</label>
+                  <select name="owner" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+                    ${state.team.map((m) => `<option>${escapeHtml(m.name)}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="flex justify-end gap-3 pt-2">
+                <button type="button" data-close-modal class="px-4 py-2 rounded-lg border border-white/15 text-sm text-slate-300 hover:bg-white/5">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded-lg gradient-cyan text-slate-950 font-semibold text-sm">Save Lead</button>
+              </div>
+            </form>
+          `;
+        } else if (type === 'booking') {
+          title.textContent = 'Schedule Meeting';
+          const defaultDate = new Date(Date.now() + 86400000).toISOString().slice(0, 16);
+          body.innerHTML = `
+            <form id="create-booking-form" class="space-y-4">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Meeting Title</label>
+                <input name="title" required value="Discovery Call" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Company</label>
+                  <input name="company" required placeholder="Globex Demo" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Contact Name</label>
+                  <input name="contact" required placeholder="Alex Kim" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Date & Time</label>
+                  <input name="scheduledAt" type="datetime-local" required value="${defaultDate}" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Duration (minutes)</label>
+                  <select name="duration" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+                    <option value="30" selected>30 min</option>
+                    <option value="45">45 min</option>
+                    <option value="60">60 min</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex justify-end gap-3 pt-2">
+                <button type="button" data-close-modal class="px-4 py-2 rounded-lg border border-white/15 text-sm text-slate-300 hover:bg-white/5">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded-lg gradient-cyan text-slate-950 font-semibold text-sm">Schedule</button>
+              </div>
+            </form>
+          `;
+        } else if (type === 'task') {
+          title.textContent = 'Create Task';
+          const defaultDue = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+          body.innerHTML = `
+            <form id="create-task-form" class="space-y-4">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Task Title</label>
+                <input name="title" required placeholder="Draft 48-hour AI opportunity assessment" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Assignee</label>
+                  <select name="assignee" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+                    ${state.team.map((m) => `<option>${escapeHtml(m.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Priority</label>
+                  <select name="priority" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                    <option value="urgent">Urgent</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Due Date</label>
+                  <input name="dueDate" type="date" required value="${defaultDue}" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Est. Hours</label>
+                  <input name="hours" type="number" min="1" max="40" value="3" class="w-full px-3 py-2 rounded-lg bg-[#0a0a0f] border border-white/15 text-sm text-white">
+                </div>
+              </div>
+              <div class="flex justify-end gap-3 pt-2">
+                <button type="button" data-close-modal class="px-4 py-2 rounded-lg border border-white/15 text-sm text-slate-300 hover:bg-white/5">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded-lg gradient-cyan text-slate-950 font-semibold text-sm">Create Task</button>
+              </div>
+            </form>
+          `;
+        }
+
+        root.classList.remove('hidden');
+        refreshIcons();
+      }
+
+      function closeModal() {
+        document.getElementById('modal-root').classList.add('hidden');
+      }
+
+      function closeSidebar() {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.add('hidden');
+      }
+
+      // Sidebar navigation
+      document.getElementById('sidebar-nav').addEventListener('click', (e) => {
+        const btn = e.target.closest('.nav-item');
+        if (!btn) return;
+        state.currentView = btn.dataset.view;
+        saveState();
+        closeSidebar();
+        render();
+      });
+
+      // Mobile menu
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+        const sb = document.getElementById('sidebar');
+        const bd = document.getElementById('sidebar-backdrop');
+        const isClosed = sb.classList.contains('-translate-x-full');
+        sb.classList.toggle('-translate-x-full', !isClosed);
+        bd.classList.toggle('hidden', !isClosed);
+      });
+      document.getElementById('sidebar-backdrop').addEventListener('click', closeSidebar);
+
+      // Notifications popover
+      const notifDropdown = document.getElementById('notif-dropdown');
+      document.getElementById('notif-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        notifDropdown.classList.toggle('hidden');
+      });
+      document.getElementById('mark-all-read-btn').addEventListener('click', () => {
+        state.notifications.forEach((n) => { n.read = true; });
+        saveState();
+        renderNotifications();
+        showToast('All notifications marked read');
+      });
+      document.addEventListener('click', (e) => {
+        if (!notifDropdown.contains(e.target) && !e.target.closest('#notif-btn')) {
+          notifDropdown.classList.add('hidden');
+        }
+      });
+
+      // Reset demo data
+      document.getElementById('reset-demo-btn').addEventListener('click', () => {
+        state = createDefaultState();
+        saveState();
+        render();
+        showToast('Demo data reset to defaults');
+      });
+
+      // Optional live API health check
+      document.getElementById('check-api-btn').addEventListener('click', async () => {
+        const pill = document.getElementById('api-pill');
+        const statusText = document.getElementById('status-text');
+        pill.textContent = 'Checking...';
+        try {
+          const res = await fetch('http://localhost:3001/health', { mode: 'cors' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          pill.textContent = 'API Online';
+          pill.className = 'px-2 py-0.5 rounded-full bg-green-500/15 text-green-300 font-medium';
+          statusText.textContent = `Local API Healthy (${data.status || 'ok'}) • Demo Sandbox Active`;
+          showToast('Local backend API responded at :3001/health');
+        } catch {
+          pill.textContent = 'Demo Mode';
+          pill.className = 'px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 font-medium';
+          showToast('Local API not running on :3001 — staying in offline Demo Mode');
+        }
+      });
+
+      // Delegated actions inside views
+      document.getElementById('view-container').addEventListener('click', (e) => {
+        const trigger = e.target.closest('[data-action]');
+        if (!trigger) return;
+        const action = trigger.dataset.action;
+
+        if (action === 'go-view') {
+          state.currentView = trigger.dataset.target;
+          saveState();
+          render();
+        } else if (action === 'open-modal') {
+          openModal(trigger.dataset.modal);
+        } else if (action === 'complete-booking') {
+          const b = state.bookings.find((item) => item.id === trigger.dataset.id);
+          if (b) {
+            b.status = 'completed';
+            state.activities.unshift({ id: 'A-' + Date.now(), icon: 'check-circle', color: 'green', text: `Completed meeting: ${b.title} (${b.company})`, actor: 'Sierra Napier', time: 'Just now' });
+            saveState();
+            render();
+            showToast(`Marked "${b.title}" as completed`);
+          }
+        }
+      });
+
+      document.getElementById('view-container').addEventListener('change', (e) => {
+        if (e.target.id === 'lead-status-filter') {
+          state.leadFilter = e.target.value;
+          saveState();
+          render();
+        } else if (e.target.id === 'task-status-filter') {
+          state.taskFilter = e.target.value;
+          saveState();
+          render();
+        } else if (e.target.classList.contains('lead-stage-select')) {
+          const lead = state.leads.find((l) => l.id === e.target.dataset.leadId);
+          if (lead) {
+            lead.status = e.target.value;
+            state.activities.unshift({ id: 'A-' + Date.now(), icon: 'users', color: 'cyan', text: `Moved ${lead.company} to ${e.target.value.replace('_', ' ')}`, actor: 'Sierra Napier', time: 'Just now' });
+            saveState();
+            render();
+            showToast(`Updated ${lead.company} stage`);
+          }
+        } else if (e.target.classList.contains('task-status-select')) {
+          const task = state.tasks.find((t) => t.id === e.target.dataset.taskId);
+          if (task) {
+            task.status = e.target.value;
+            state.activities.unshift({ id: 'A-' + Date.now(), icon: 'check-circle', color: 'green', text: `Task "${task.title}" -> ${e.target.value.replace('_', ' ')}`, actor: task.assignee, time: 'Just now' });
+            saveState();
+            render();
+            showToast('Task status updated');
+          }
+        }
+      });
+
+      // Modal events
+      document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+      document.getElementById('modal-root').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-root' || e.target.closest('[data-close-modal]')) {
+          closeModal();
+        }
+      });
+
+      document.getElementById('modal-body').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+
+        if (e.target.id === 'create-lead-form') {
+          const lead = {
+            id: 'L-' + Date.now(),
+            name: String(fd.get('name')).trim(),
+            company: String(fd.get('company')).trim(),
+            email: String(fd.get('email')).trim(),
+            value: Number(fd.get('value') || 5000),
+            status: 'new',
+            priority: 'medium',
+            source: String(fd.get('source') || 'Website'),
+            owner: String(fd.get('owner') || 'Sierra Napier'),
+          };
+          state.leads.unshift(lead);
+          state.activities.unshift({ id: 'A-' + Date.now(), icon: 'users', color: 'cyan', text: `New lead added: ${lead.company} (${formatCurrency(lead.value)}/mo)`, actor: lead.owner, time: 'Just now' });
+          state.notifications.unshift({ id: 'N-' + Date.now(), title: 'New lead created', body: `${lead.name} from ${lead.company}`, time: 'Just now', read: false });
+          saveState();
+          closeModal();
+          render();
+          showToast(`Created lead: ${lead.company}`);
+        } else if (e.target.id === 'create-booking-form') {
+          const booking = {
+            id: 'B-' + Date.now(),
+            title: String(fd.get('title')).trim(),
+            company: String(fd.get('company')).trim(),
+            contact: String(fd.get('contact')).trim(),
+            type: 'discovery',
+            scheduledAt: new Date(String(fd.get('scheduledAt'))).toISOString(),
+            duration: Number(fd.get('duration') || 30),
+            status: 'scheduled',
+          };
+          state.bookings.unshift(booking);
+          state.activities.unshift({ id: 'A-' + Date.now(), icon: 'calendar', color: 'purple', text: `Meeting scheduled with ${booking.company}`, actor: 'Sierra Napier', time: 'Just now' });
+          saveState();
+          closeModal();
+          render();
+          showToast(`Scheduled ${booking.title} with ${booking.company}`);
+        } else if (e.target.id === 'create-task-form') {
+          const task = {
+            id: 'T-' + Date.now(),
+            title: String(fd.get('title')).trim(),
+            assignee: String(fd.get('assignee') || 'Sierra Napier'),
+            priority: String(fd.get('priority') || 'medium'),
+            status: 'in_progress',
+            dueDate: new Date(String(fd.get('dueDate'))).toISOString(),
+            hours: Number(fd.get('hours') || 3),
+          };
+          state.tasks.unshift(task);
+          state.activities.unshift({ id: 'A-' + Date.now(), icon: 'check-circle', color: 'blue', text: `Task assigned to ${task.assignee}: ${task.title}`, actor: 'Sierra Napier', time: 'Just now' });
+          saveState();
+          closeModal();
+          render();
+          showToast(`Created task for ${task.assignee}`);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal();
+          notifDropdown.classList.add('hidden');
+        }
+      });
+
+      render();
+    })();
   </script>
 </body>
 </html>

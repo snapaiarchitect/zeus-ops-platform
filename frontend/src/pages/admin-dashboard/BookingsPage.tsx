@@ -18,11 +18,11 @@ import {
 } from 'lucide-react'
 
 const EVENT_TYPES = [
-  { id: 'discovery', label: 'Discovery Call', duration: 30, color: 'cyan' },
-  { id: 'strategy', label: 'Strategy Session', duration: 60, color: 'purple' },
-  { id: 'demo', label: 'Product Demo', duration: 45, color: 'blue' },
-  { id: 'consultation', label: 'Consultation', duration: 30, color: 'green' },
-  { id: 'check_in', label: 'Check-in', duration: 15, color: 'yellow' }
+  { id: 'discovery', label: 'Discovery Call', duration: 30, bgClass: 'bg-cyan-500/10', textClass: 'text-cyan-400' },
+  { id: 'strategy', label: 'Strategy Session', duration: 60, bgClass: 'bg-purple-500/10', textClass: 'text-purple-400' },
+  { id: 'demo', label: 'Product Demo', duration: 45, bgClass: 'bg-blue-500/10', textClass: 'text-blue-400' },
+  { id: 'consultation', label: 'Consultation', duration: 30, bgClass: 'bg-green-500/10', textClass: 'text-green-400' },
+  { id: 'check_in', label: 'Check-in', duration: 15, bgClass: 'bg-yellow-500/10', textClass: 'text-yellow-400' }
 ]
 
 const STATUS_CONFIG = {
@@ -202,8 +202,8 @@ export function BookingsPage() {
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex items-center gap-3">
-                            <div className={`p-2 rounded-lg bg-${eventType?.color}-500/10`}>
-                              <CalendarIcon className={`w-4 h-4 text-${eventType?.color}-400`} />
+                            <div className={`p-2 rounded-lg ${eventType?.bgClass || 'bg-cyan-500/10'}`}>
+                              <CalendarIcon className={`w-4 h-4 ${eventType?.textClass || 'text-cyan-400'}`} />
                             </div>
                             <div>
                               <p className="font-medium text-white">{eventType?.label}</p>
@@ -244,7 +244,7 @@ export function BookingsPage() {
                 return (
                   <div key={booking.id} className="p-4 bg-[#0a0a0f] border border-white/10 rounded-lg">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className={`text-xs px-2 py-0.5 rounded-full bg-${eventType?.color}-500/10 text-${eventType?.color}-400`}>
+                      <span className={`text-xs px-2 py-0.5 rounded-full ${eventType?.bgClass || 'bg-cyan-500/10'} ${eventType?.textClass || 'text-cyan-400'}`}>
                         {eventType?.label}
                       </span>
                     </div>
@@ -301,8 +301,8 @@ export function BookingsPage() {
                   <tr key={booking.id} className="border-b border-white/5 hover:bg-white/5">
                     <td className="py-4">
                       <div className="flex items-center gap-3">
-                        <div className={`p-2 rounded-lg bg-${eventType?.color}-500/10`}>
-                          <CalendarIcon className={`w-4 h-4 text-${eventType?.color}-400`} />
+                        <div className={`p-2 rounded-lg ${eventType?.bgClass || 'bg-cyan-500/10'}`}>
+                          <CalendarIcon className={`w-4 h-4 ${eventType?.textClass || 'text-cyan-400'}`} />
                         </div>
                         <span className="text-white">{eventType?.label}</span>
                       </div>

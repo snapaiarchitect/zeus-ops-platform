@@ -1,9 +1,9 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
-import dotenv from 'dotenv';
 import { sequelize } from './database/index.js';
 import { enableRowLevelSecurity } from './database/security.js';
 import { bootstrapAdmin } from './database/bootstrap.js';
@@ -22,8 +22,6 @@ import teamRoutes from './routes/team.js';
 import billingRoutes from './routes/billing.js';
 import publicRoutes from './routes/public.js';
 
-dotenv.config();
-
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
   console.error('❌ JWT_SECRET must be set to at least 32 characters');
   process.exit(1);
@@ -31,6 +29,9 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+
+// Trust first proxy (Render/reverse proxy) so rate limiting and req.ip use client IP
+app.set('trust proxy', 1);
 
 // Security middleware
 app.use(helmet());

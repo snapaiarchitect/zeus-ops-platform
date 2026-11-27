@@ -1,8 +1,14 @@
 import { Booking, User } from '../types/index.js';
 
-const CALENDLY_API_KEY = process.env.CALENDLY_API_KEY || '';
 const CALENDLY_BASE_URL = 'https://api.calendly.com';
-const APP_URL = process.env.APP_URL || 'https://app.zeus-ops.com';
+
+function getCalendlyApiKey(): string {
+  return process.env.CALENDLY_API_KEY || '';
+}
+
+function getAppUrl(): string {
+  return process.env.APP_URL || process.env.CLIENT_URL?.split(',')[0]?.trim() || 'http://localhost:5173';
+}
 
 interface RetryConfig {
   maxRetries: number;
@@ -79,7 +85,8 @@ async function calendlyRequest<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
-  if (!CALENDLY_API_KEY) {
+  const apiKey = getCalendlyApiKey();
+  if (!apiKey) {
     throw new Error('Calendly API key not configured');
   }
 
@@ -87,7 +94,7 @@ async function calendlyRequest<T>(
   const response = await fetch(url, {
     ...options,
     headers: {
-      Authorization: `Bearer ${CALENDLY_API_KEY}`,
+      Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
       ...options.headers,
     },
@@ -117,7 +124,7 @@ export async function getAvailability(
   startTime?: string,
   endTime?: string
 ): Promise<AvailabilitySlot[]> {
-  if (!CALENDLY_API_KEY) {
+  if (!getCalendlyApiKey()) {
     console.warn('Calendly not configured, returning empty availability');
     return [];
   }
@@ -173,7 +180,7 @@ export async function createBooking(
     questions?: Record<string, string>;
   }
 ): Promise<CreateBookingResult> {
-  if (!CALENDLY_API_KEY) {
+  if (!getCalendlyApiKey()) {
     throw new Error('Calendly not configured');
   }
 
@@ -206,6 +213,7 @@ export async function createBooking(
   );
 
   const eventId = response.resource.uri.split('/').pop() || '';
+  const appUrl = getAppUrl();
 
   return {
     id: eventId,
@@ -214,8 +222,8 @@ export async function createBooking(
     startTime: response.resource.start_time,
     endTime: response.resource.end_time,
     inviteeUri: response.invitee.uri,
-    rescheduleUrl: `${APP_URL}/bookings/${eventId}/reschedule`,
-    cancelUrl: `${APP_URL}/bookings/${eventId}/cancel`,
+    rescheduleUrl: `${appUrl}/bookings/${eventId}/reschedule`,
+    cancelUrl: `${appUrl}/bookings/${eventId}/cancel`,
   };
 }
 
@@ -223,7 +231,7 @@ export async function cancelBooking(
   eventId: string,
   reason?: string
 ): Promise<void> {
-  if (!CALENDLY_API_KEY) {
+  if (!getCalendlyApiKey()) {
     throw new Error('Calendly not configured');
   }
 
@@ -245,7 +253,7 @@ export async function rescheduleBooking(
   eventId: string,
   newStartTime: string
 ): Promise<CreateBookingResult> {
-  if (!CALENDLY_API_KEY) {
+  if (!getCalendlyApiKey()) {
     throw new Error('Calendly not configured');
   }
 
@@ -333,7 +341,7 @@ export async function getEventTypes(): Promise<
     url: string;
   }>
 > {
-  if (!CALENDLY_API_KEY) {
+  if (!getCalendlyApiKey()) {
     return [];
   }
 
@@ -370,7 +378,7 @@ export async function getScheduledEvents(
     inviteesCount: number;
   }>
 > {
-  if (!CALENDLY_API_KEY) {
+  if (!getCalendlyApiKey()) {
     return [];
   }
 

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
+import { useAuth } from '@/hooks/useAuth'
 import type { User } from '@/types/auth'
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -40,9 +41,10 @@ export function Sidebar({ items, user }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
+  const { logout } = useAuth()
 
   const handleLogout = () => {
-    localStorage.removeItem('zeus_token')
+    logout()
     navigate('/login')
   }
 

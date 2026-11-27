@@ -14,7 +14,8 @@ const generateToken = (userId: string): string => {
   if (!process.env.JWT_SECRET) {
     throw new Error('JWT_SECRET not configured');
   }
-  return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '7d' });
+  const expiresIn = (process.env.JWT_EXPIRES_IN || '7d') as jwt.SignOptions['expiresIn'];
+  return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn });
 };
 
 // POST /register - Register new user

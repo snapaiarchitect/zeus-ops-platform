@@ -1,15 +1,21 @@
 import Stripe from 'stripe';
 import { User, Subscription, Invoice } from '../types/index.js';
 
-const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
-const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || '';
+let stripeClient: Stripe | null = null;
+let configuredSecretKey = '';
 
-let stripe: Stripe | null = null;
-
-if (STRIPE_SECRET_KEY) {
-  stripe = new Stripe(STRIPE_SECRET_KEY, {
-    apiVersion: '2024-06-20',
-  });
+function getStripe(): Stripe | null {
+  const key = process.env.STRIPE_SECRET_KEY || '';
+  if (!key) {
+    return null;
+  }
+  if (!stripeClient || configuredSecretKey !== key) {
+    stripeClient = new Stripe(key, {
+      apiVersion: '2024-06-20',
+    });
+    configuredSecretKey = key;
+  }
+  return stripeClient;
 }
 
 interface RetryConfig {
@@ -46,12 +52,13 @@ export interface CreateCustomerResult {
 }
 
 export async function createCustomer(user: User): Promise<CreateCustomerResult> {
+  const stripe = getStripe();
   if (!stripe) {
     throw new Error('Stripe not configured');
   }
 
   const customer = await withRetry(() =>
-    stripe!.customers.create({
+    stripe.customers.create({
       email: user.email,
       name: `${user.firstName} ${user.lastName}`,
       metadata: {
@@ -77,16 +84,19 @@ export interface CreateSubscriptionResult {
 
 export async function createSubscription(
   customerId: string,
-  plan: 'starter' | 'growth' | 'scale'
+  plan: 'pilot' | 'growth' | 'enterprise' | 'starter' | 'scale'
 ): Promise<CreateSubscriptionResult> {
+  const stripe = getStripe();
   if (!stripe) {
     throw new Error('Stripe not configured');
   }
 
   const priceIds: Record<string, string> = {
-    starter: process.env.STRIPE_STARTER_PRICE_ID || '',
+    pilot: process.env.STRIPE_PILOT_PRICE_ID || process.env.STRIPE_STARTER_PRICE_ID || '',
+    starter: process.env.STRIPE_STARTER_PRICE_ID || process.env.STRIPE_PILOT_PRICE_ID || '',
     growth: process.env.STRIPE_GROWTH_PRICE_ID || '',
-    scale: process.env.STRIPE_SCALE_PRICE_ID || '',
+    enterprise: process.env.STRIPE_ENTERPRISE_PRICE_ID || process.env.STRIPE_SCALE_PRICE_ID || '',
+    scale: process.env.STRIPE_SCALE_PRICE_ID || process.env.STRIPE_ENTERPRISE_PRICE_ID || '',
   };
 
   const priceId = priceIds[plan];
@@ -95,7 +105,7 @@ export async function createSubscription(
   }
 
   const subscription = await withRetry(() =>
-    stripe!.subscriptions.create({
+    stripe.subscriptions.create({
       customer: customerId,
       items: [{ price: priceId }],
       payment_behavior: 'default_incomplete',
@@ -127,13 +137,14 @@ export async function cancelSubscription(
   subscriptionId: string,
   immediate: boolean = false
 ): Promise<CancelSubscriptionResult> {
+  const stripe = getStripe();
   if (!stripe) {
     throw new Error('Stripe not configured');
   }
 
   if (immediate) {
     const subscription = await withRetry(() =>
-      stripe!.subscriptions.cancel(subscriptionId)
+      stripe.subscriptions.cancel(subscriptionId)
     );
     return {
       id: subscription.id,
@@ -143,7 +154,7 @@ export async function cancelSubscription(
     };
   } else {
     const subscription = await withRetry(() =>
-      stripe!.subscriptions.update(subscriptionId, {
+      stripe.subscriptions.update(subscriptionId, {
         cancel_at_period_end: true,
       })
     );
@@ -159,12 +170,13 @@ export async function cancelSubscription(
 export async function reactivateSubscription(
   subscriptionId: string
 ): Promise<CancelSubscriptionResult> {
+  const stripe = getStripe();
   if (!stripe) {
     throw new Error('Stripe not configured');
   }
 
   const subscription = await withRetry(() =>
-    stripe!.subscriptions.update(subscriptionId, {
+    stripe.subscriptions.update(subscriptionId, {
       cancel_at_period_end: false,
     })
   );
@@ -188,14 +200,16 @@ export function constructWebhookEvent(
   payload: string | Buffer,
   signature: string
 ): WebhookEvent {
-  if (!stripe || !STRIPE_WEBHOOK_SECRET) {
+  const stripe = getStripe();
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || '';
+  if (!stripe || !webhookSecret) {
     throw new Error('Stripe webhook not configured');
   }
 
   return stripe.webhooks.constructEvent(
     payload,
     signature,
-    STRIPE_WEBHOOK_SECRET
+    webhookSecret
   ) as WebhookEvent;
 }
 
@@ -253,12 +267,13 @@ export async function getInvoices(
   customerId: string,
   limit: number = 10
 ): Promise<InvoiceData[]> {
+  const stripe = getStripe();
   if (!stripe) {
     throw new Error('Stripe not configured');
   }
 
   const invoices = await withRetry(() =>
-    stripe!.invoices.list({
+    stripe.invoices.list({
       customer: customerId,
       limit,
     })
@@ -278,13 +293,14 @@ export async function getInvoices(
 }
 
 export async function getUpcomingInvoice(customerId: string): Promise<InvoiceData | null> {
+  const stripe = getStripe();
   if (!stripe) {
     throw new Error('Stripe not configured');
   }
 
   try {
     const invoice = await withRetry(() =>
-      stripe!.invoices.retrieveUpcoming({
+      stripe.invoices.retrieveUpcoming({
         customer: customerId,
       })
     );
@@ -311,6 +327,7 @@ export async function updateSubscription(
   subscriptionId: string,
   updates: { priceId?: string; prorationDate?: number }
 ): Promise<CreateSubscriptionResult> {
+  const stripe = getStripe();
   if (!stripe) {
     throw new Error('Stripe not configured');
   }
@@ -325,7 +342,7 @@ export async function updateSubscription(
     }
     params.proration_behavior = 'create_prorations';
 
-    return stripe!.subscriptions.update(subscriptionId, params);
+    return stripe.subscriptions.update(subscriptionId, params);
   });
 
   return {
@@ -342,12 +359,13 @@ export async function createPaymentIntent(
   customerId: string,
   metadata?: Record<string, string>
 ): Promise<{ clientSecret: string; id: string }> {
+  const stripe = getStripe();
   if (!stripe) {
     throw new Error('Stripe not configured');
   }
 
   const paymentIntent = await withRetry(() =>
-    stripe!.paymentIntents.create({
+    stripe.paymentIntents.create({
       amount: amount * 100,
       currency,
       customer: customerId,

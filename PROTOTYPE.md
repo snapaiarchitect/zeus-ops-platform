@@ -43,14 +43,14 @@ Sandbox only. Seed data is fictional (all `*-demo.test` companies). `npm run see
 1. **Marketing copy is placeholder.** About, Case Studies, Blog and team bios contain invented companies, people and results. `DEPLOY.md` lists real case studies / blog posts / testimonials as still-to-produce. These pages show a "sample content" banner (`SampleContentNotice`) — remove it when real content lands. Unsupported claims (SOC 2, uptime SLA, "500+ customers", press logos, funding) were removed from the landing, pricing and about pages.
 2. **Frontend host**: `DEPLOY.md` says Vercel, `render.yaml` deploys a Render static site. `render.yaml` is now internally consistent (Render); if you use Vercel, add a `vercel.json` SPA rewrite and set `CLIENT_URL` accordingly.
 3. **Schema changes**: the server creates missing tables on boot (`sequelize.sync()`, never alters/drops). Adopt real migrations before changing columns on a live database.
-4. `src/services/activity.ts` and `notifications.ts` are leftover Prisma-based code with no callers; they are excluded from the build. Delete or port them.
+4. Unused Prisma-era `activity.ts` and `notifications.ts` services were removed; Sequelize models and routes handle activity logging directly.
 
 ## Deployment decision
 Render (`render.yaml`): static frontend + Node web service, with **Supabase** as the Postgres database (project `zeus-ops`, us-east-1). Before real data goes in, set `SENDGRID_API_KEY`, and set `CLIENT_URL` to the frontend origin (comma-separate several if needed). The Cloudflare Workers Builds integration is not used; disconnect it in the Cloudflare dashboard to clear the failing check.
 
 ### Supabase setup
 1. In Supabase: Project `zeus-ops` > Connect > copy the **Session pooler** connection string (Render cannot reach the direct host, which is IPv6-only). Use the database password you set when the project was created (reset it under Project Settings > Database if needed).
-2. In Render, set `DATABASE_URL` on `zeus-ops-backend` to that string. Never commit it.
+2. In Render, set `DATABASE_URL` on `zeus-ops-platform` to that string. Never commit it.
 3. On first boot the server creates the tables and enables row-level security on all of them (no policies), so the Supabase Data API / anon key cannot read CRM data. The backend connects as the database owner and is unaffected.
 4. Auth stays on the app's own JWT login; Supabase Auth is intentionally not used.
 

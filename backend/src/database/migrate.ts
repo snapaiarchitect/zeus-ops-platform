@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { sequelize } from './index.js';
 import '../models/index.js';
 import { enableRowLevelSecurity } from './security.js';

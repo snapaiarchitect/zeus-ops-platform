@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { sequelize } from './index.js';
 import { User, Lead, Contact, Booking, Task, Activity, Subscription, Testimonial } from '../models/index.js';
 

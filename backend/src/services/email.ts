@@ -1,12 +1,19 @@
 import sgMail from '@sendgrid/mail';
 import { User, Booking, Task, Lead } from '../types/index.js';
 
-const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY || '';
-const FROM_EMAIL = process.env.FROM_EMAIL || 'noreply@zeus-ops.com';
-const APP_URL = process.env.APP_URL || 'https://app.zeus-ops.com';
+let configuredApiKey = '';
 
-if (SENDGRID_API_KEY) {
-  sgMail.setApiKey(SENDGRID_API_KEY);
+function getEmailConfig() {
+  const apiKey = process.env.SENDGRID_API_KEY || '';
+  if (apiKey && configuredApiKey !== apiKey) {
+    sgMail.setApiKey(apiKey);
+    configuredApiKey = apiKey;
+  }
+  return {
+    apiKey,
+    fromEmail: process.env.FROM_EMAIL || 'hello@zeusops.com',
+    appUrl: process.env.APP_URL || process.env.CLIENT_URL?.split(',')[0]?.trim() || 'http://localhost:5173',
+  };
 }
 
 interface RetryConfig {
@@ -36,20 +43,21 @@ async function withRetry<T>(
 }
 
 export async function sendWelcomeEmail(user: User): Promise<void> {
-  if (!SENDGRID_API_KEY) {
+  const { apiKey, fromEmail, appUrl } = getEmailConfig();
+  if (!apiKey) {
     console.warn('SendGrid not configured, skipping welcome email');
     return;
   }
 
   const msg = {
     to: user.email,
-    from: FROM_EMAIL,
+    from: fromEmail,
     subject: 'Welcome to ZEUS OPS',
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
         <h1 style="color: #00d4ff;">Welcome to ZEUS OPS, ${user.firstName} ${user.lastName}!</h1>
         <p>Your account has been successfully created. You're now ready to streamline your operations.</p>
-        <a href="${APP_URL}/dashboard" 
+        <a href="${appUrl}/dashboard" 
            style="display: inline-block; background: #00d4ff; color: #0a0a0a; 
                   padding: 12px 24px; text-decoration: none; border-radius: 6px; 
                   font-weight: 600; margin-top: 20px;">
@@ -69,14 +77,15 @@ export async function sendBookingConfirmation(
   booking: Booking,
   user: User
 ): Promise<void> {
-  if (!SENDGRID_API_KEY) {
+  const { apiKey, fromEmail, appUrl } = getEmailConfig();
+  if (!apiKey) {
     console.warn('SendGrid not configured, skipping booking confirmation');
     return;
   }
 
   const msg = {
     to: user.email,
-    from: FROM_EMAIL,
+    from: fromEmail,
     subject: `Booking Confirmed: ${`${booking.eventType} call`}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
@@ -89,14 +98,14 @@ export async function sendBookingConfirmation(
           ${booking.notes ? `<p><strong>Description:</strong> ${booking.notes}</p>` : ''}
         </div>
         <p>Add to your calendar:</p>
-        <a href="${APP_URL}/bookings/${booking.id}/calendar" 
+        <a href="${appUrl}/bookings/${booking.id}/calendar" 
            style="display: inline-block; background: #00d4ff; color: #0a0a0a; 
                   padding: 12px 24px; text-decoration: none; border-radius: 6px; 
                   font-weight: 600;">
           Add to Calendar
         </a>
         <p style="margin-top: 20px;">
-          <a href="${APP_URL}/bookings/${booking.id}/cancel" style="color: #ff4444;">
+          <a href="${appUrl}/bookings/${booking.id}/cancel" style="color: #ff4444;">
             Need to cancel? Click here
           </a>
         </p>
@@ -111,16 +120,17 @@ export async function sendPasswordReset(
   email: string,
   token: string
 ): Promise<void> {
-  if (!SENDGRID_API_KEY) {
+  const { apiKey, fromEmail, appUrl } = getEmailConfig();
+  if (!apiKey) {
     console.warn('SendGrid not configured, skipping password reset email');
     return;
   }
 
-  const resetUrl = `${APP_URL}/reset-password?token=${token}`;
+  const resetUrl = `${appUrl}/reset-password?token=${token}`;
 
   const msg = {
     to: email,
-    from: FROM_EMAIL,
+    from: fromEmail,
     subject: 'Reset Your ZEUS OPS Password',
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
@@ -151,14 +161,15 @@ export async function sendTaskAssignment(
   task: Task,
   assignee: User
 ): Promise<void> {
-  if (!SENDGRID_API_KEY) {
+  const { apiKey, fromEmail, appUrl } = getEmailConfig();
+  if (!apiKey) {
     console.warn('SendGrid not configured, skipping task assignment email');
     return;
   }
 
   const msg = {
     to: assignee.email,
-    from: FROM_EMAIL,
+    from: fromEmail,
     subject: `New Task Assigned: ${task.title}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
@@ -173,20 +184,20 @@ export async function sendTaskAssignment(
           ${task.dueDate ? `<p><strong>Due:</strong> ${new Date(task.dueDate).toLocaleDateString()}</p>` : ''}
           ${task.description ? `<p><strong>Description:</strong> ${task.description}</p>` : ''}
         </div>
-        <a href="${APP_URL}/tasks/${task.id}" 
+        <a href="${appUrl}/tasks/${task.id}" 
            style="display: inline-block; background: #00d4ff; color: #0a0a0a; 
                   padding: 12px 24px; text-decoration: none; border-radius: 6px; 
                   font-weight: 600;">
           View Task
         </a>
         <p style="margin-top: 20px;">
-          <a href="${APP_URL}/tasks/${task.id}/accept" 
+          <a href="${appUrl}/tasks/${task.id}/accept" 
              style="display: inline-block; background: #00d4ff; color: #0a0a0a; 
                     padding: 8px 16px; text-decoration: none; border-radius: 4px; 
                     font-weight: 500; margin-right: 10px;">
             Accept
           </a>
-          <a href="${APP_URL}/tasks/${task.id}/decline" 
+          <a href="${appUrl}/tasks/${task.id}/decline" 
              style="display: inline-block; background: transparent; color: #ff4444; 
                     border: 1px solid #ff4444; padding: 8px 16px; text-decoration: none; 
                     border-radius: 4px; font-weight: 500;">
@@ -204,14 +215,15 @@ export async function sendLeadNotification(
   lead: Lead,
   admin: User
 ): Promise<void> {
-  if (!SENDGRID_API_KEY) {
+  const { apiKey, fromEmail, appUrl } = getEmailConfig();
+  if (!apiKey) {
     console.warn('SendGrid not configured, skipping lead notification');
     return;
   }
 
   const msg = {
     to: admin.email,
-    from: FROM_EMAIL,
+    from: fromEmail,
     subject: `New Lead: ${`${lead.firstName ?? ''} ${lead.lastName ?? ''}`.trim() || lead.email} - ${lead.company || 'No Company'}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
@@ -232,13 +244,13 @@ export async function sendLeadNotification(
             Submitted: ${new Date(lead.createdAt).toLocaleString()}
           </p>
         </div>
-        <a href="${APP_URL}/leads/${lead.id}" 
+        <a href="${appUrl}/leads/${lead.id}" 
            style="display: inline-block; background: #00d4ff; color: #0a0a0a; 
                   padding: 12px 24px; text-decoration: none; border-radius: 6px; 
                   font-weight: 600;">
           View Lead in CRM
         </a>
-        <a href="${APP_URL}/leads/${lead.id}/convert" 
+        <a href="${appUrl}/leads/${lead.id}/convert" 
            style="display: inline-block; background: transparent; color: #00d4ff; 
                   border: 1px solid #00d4ff; padding: 12px 24px; text-decoration: none; 
                   border-radius: 6px; font-weight: 600; margin-left: 10px;">
@@ -256,7 +268,8 @@ export async function sendBulkEmail(
   subject: string,
   html: string
 ): Promise<{ successful: string[]; failed: string[] }> {
-  if (!SENDGRID_API_KEY) {
+  const { apiKey, fromEmail } = getEmailConfig();
+  if (!apiKey) {
     throw new Error('SendGrid not configured');
   }
 
@@ -267,7 +280,7 @@ export async function sendBulkEmail(
     try {
       const msg = {
         to: recipient,
-        from: FROM_EMAIL,
+        from: fromEmail,
         subject,
         html,
       };

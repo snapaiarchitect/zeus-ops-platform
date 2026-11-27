@@ -1,7 +1,5 @@
+import 'dotenv/config';
 import { Sequelize } from 'sequelize';
-import dotenv from 'dotenv';
-
-dotenv.config();
 
 const isProd = process.env.NODE_ENV === 'production';
 if (isProd && !process.env.DATABASE_URL) {

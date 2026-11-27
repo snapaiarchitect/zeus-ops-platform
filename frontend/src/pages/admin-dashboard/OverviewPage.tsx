@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { analyticsService } from '@/services/analytics.service'
 import { 
@@ -16,6 +17,7 @@ import { Button } from '@/components/ui/Button'
 import type { DashboardSummary as DashboardStats, ActivityItem as RecentActivity } from '@/types/analytics'
 
 export function AdminOverviewPage() {
+  const navigate = useNavigate()
   const { user } = useAuth()
   const [stats, setStats] = useState<DashboardStats | null>(null)
   const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([])
@@ -55,7 +57,8 @@ export function AdminOverviewPage() {
       change: `${stats?.newLeadsThisMonth || 0} new this month`,
       changeType: 'neutral',
       icon: Users,
-      color: 'cyan'
+      bgClass: 'bg-cyan-500/10',
+      textClass: 'text-cyan-400'
     },
     {
       title: 'Monthly Revenue',
@@ -63,7 +66,8 @@ export function AdminOverviewPage() {
       change: 'Active subscriptions',
       changeType: 'neutral',
       icon: DollarSign,
-      color: 'green'
+      bgClass: 'bg-green-500/10',
+      textClass: 'text-green-400'
     },
     {
       title: 'Active Tasks',
@@ -71,7 +75,8 @@ export function AdminOverviewPage() {
       change: `${stats?.pendingTasks || 0} pending`,
       changeType: 'neutral',
       icon: CheckCircle,
-      color: 'blue'
+      bgClass: 'bg-blue-500/10',
+      textClass: 'text-blue-400'
     },
     {
       title: 'Upcoming Bookings',
@@ -79,7 +84,8 @@ export function AdminOverviewPage() {
       change: 'Next 7 days',
       changeType: 'neutral',
       icon: Calendar,
-      color: 'purple'
+      bgClass: 'bg-purple-500/10',
+      textClass: 'text-purple-400'
     }
   ]
 
@@ -94,10 +100,10 @@ export function AdminOverviewPage() {
           </p>
         </div>
         <div className="flex gap-3">
-          <Button variant="outline" onClick={() => window.location.href = '/admin/leads'}>
+          <Button variant="outline" onClick={() => navigate('/admin/leads')}>
             View Leads
           </Button>
-          <Button onClick={() => window.location.href = '/admin/bookings'}>
+          <Button onClick={() => navigate('/admin/bookings')}>
             <Calendar className="w-4 h-4 mr-2" />
             Schedule Meeting
           </Button>
@@ -130,8 +136,8 @@ export function AdminOverviewPage() {
                   </span>
                 </div>
               </div>
-              <div className={`p-3 rounded-lg bg-${stat.color}-500/10`}>
-                <stat.icon className={`w-6 h-6 text-${stat.color}-400`} />
+              <div className={`p-3 rounded-lg ${stat.bgClass}`}>
+                <stat.icon className={`w-6 h-6 ${stat.textClass}`} />
               </div>
             </div>
           </div>
@@ -144,7 +150,7 @@ export function AdminOverviewPage() {
         <div className="lg:col-span-2 bg-[#0f0f1b] border border-white/10 rounded-xl p-6">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-semibold text-white">Lead Pipeline</h2>
-            <Button variant="ghost" size="sm" onClick={() => window.location.href = '/admin/leads'}>
+            <Button variant="ghost" size="sm" onClick={() => navigate('/admin/leads')}>
               View All
             </Button>
           </div>
@@ -203,7 +209,7 @@ export function AdminOverviewPage() {
         <div className="bg-gradient-to-br from-cyan-500/20 to-cyan-600/10 border border-cyan-500/30 rounded-xl p-6">
           <h3 className="text-lg font-semibold text-white mb-2">Add New Lead</h3>
           <p className="text-slate-400 text-sm mb-4">Manually add a prospect to the CRM</p>
-          <Button onClick={() => window.location.href = '/admin/leads'} className="w-full">
+          <Button onClick={() => navigate('/admin/leads')} className="w-full">
             <Users className="w-4 h-4 mr-2" />
             Create Lead
           </Button>
@@ -212,7 +218,7 @@ export function AdminOverviewPage() {
         <div className="bg-gradient-to-br from-purple-500/20 to-purple-600/10 border border-purple-500/30 rounded-xl p-6">
           <h3 className="text-lg font-semibold text-white mb-2">Schedule Meeting</h3>
           <p className="text-slate-400 text-sm mb-4">Book a discovery call with a prospect</p>
-          <Button variant="outline" onClick={() => window.location.href = '/admin/bookings'} className="w-full border-purple-500/50 hover:bg-purple-500/20">
+          <Button variant="outline" onClick={() => navigate('/admin/bookings')} className="w-full border-purple-500/50 hover:bg-purple-500/20">
             <Calendar className="w-4 h-4 mr-2" />
             Book Now
           </Button>
@@ -221,7 +227,7 @@ export function AdminOverviewPage() {
         <div className="bg-gradient-to-br from-green-500/20 to-green-600/10 border border-green-500/30 rounded-xl p-6">
           <h3 className="text-lg font-semibold text-white mb-2">Create Task</h3>
           <p className="text-slate-400 text-sm mb-4">Assign work to team members</p>
-          <Button variant="outline" onClick={() => window.location.href = '/admin/tasks'} className="w-full border-green-500/50 hover:bg-green-500/20">
+          <Button variant="outline" onClick={() => navigate('/admin/tasks')} className="w-full border-green-500/50 hover:bg-green-500/20">
             <CheckCircle className="w-4 h-4 mr-2" />
             New Task
           </Button>
