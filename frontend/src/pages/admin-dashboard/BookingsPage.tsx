@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { bookingsService } from '@/services/bookings.service'
 import { leadsService } from '@/services/leads.service'
 import type { Lead } from '@/types/crm'
@@ -9,12 +9,10 @@ import { Calendar } from '@/components/ui/Calendar'
 import { 
   Plus, 
   Calendar as CalendarIcon,
-  Clock,
   Video,
   CheckCircle,
   XCircle,
-  AlertCircle,
-  Filter
+  AlertCircle
 } from 'lucide-react'
 
 const EVENT_TYPES = [
@@ -42,11 +40,7 @@ export function BookingsPage() {
   const [formError, setFormError] = useState('')
   const [newBooking, setNewBooking] = useState({ leadId: '', eventType: 'discovery' as BookingEventType, scheduledAt: '', duration: 30, notes: '' })
 
-  useEffect(() => {
-    loadBookings()
-  }, [filterStatus])
-
-  const loadBookings = async () => {
+  const loadBookings = useCallback(async () => {
     try {
       const data = await bookingsService.getAll(filterStatus ? { status: filterStatus } : undefined)
       setBookings(data.bookings)
@@ -55,7 +49,11 @@ export function BookingsPage() {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [filterStatus])
+
+  useEffect(() => {
+    loadBookings()
+  }, [loadBookings])
 
   useEffect(() => {
     leadsService.getAll({ limit: 100 }).then((d) => setLeads(d.leads)).catch(() => undefined)
@@ -79,8 +77,12 @@ export function BookingsPage() {
       setIsCreateOpen(false)
       setNewBooking({ leadId: '', eventType: 'discovery', scheduledAt: '', duration: 30, notes: '' })
       loadBookings()
-    } catch (error: any) {
-      setFormError(error?.response?.data?.error || 'Could not create the booking.')
+    } catch (error: unknown) {
+      const response =
+        typeof error === 'object' && error !== null && 'response' in error
+          ? (error as { response?: { data?: { error?: string } } }).response
+          : undefined
+      setFormError(response?.data?.error || 'Could not create the booking.')
     }
   }
 
@@ -106,6 +108,14 @@ export function BookingsPage() {
     .slice(0, 10)
 
   const dailyBookings = getBookingsForDate(selectedDate)
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="w-8 h-8 border-4 border-cyan-500/20 border-t-cyan-500 rounded-full animate-spin" />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">

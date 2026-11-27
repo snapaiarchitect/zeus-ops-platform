@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { leadsService } from '@/services/leads.service'
 import { Lead, LeadStatus } from '@/types/crm'
 import { Button } from '@/components/ui/Button'
@@ -9,12 +9,9 @@ import { DataTable } from '@/components/ui/DataTable'
 import { 
   Plus, 
   Search, 
-  Filter, 
   MoreHorizontal,
   Mail,
-  Phone,
-  Calendar,
-  Tag
+  Phone
 } from 'lucide-react'
 
 const LEAD_STATUSES: LeadStatus[] = ['new', 'contacted', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']
@@ -35,7 +32,6 @@ export function LeadsPage() {
   const [viewMode, setViewMode] = useState<'kanban' | 'list'>('kanban')
   const [searchQuery, setSearchQuery] = useState('')
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
-  const [selectedLead, setSelectedLead] = useState<Lead | null>(null)
   const [filters, setFilters] = useState({
     status: '',
     priority: '',
@@ -54,11 +50,7 @@ export function LeadsPage() {
     notes: ''
   })
 
-  useEffect(() => {
-    loadLeads()
-  }, [filters])
-
-  const loadLeads = async () => {
+  const loadLeads = useCallback(async () => {
     try {
       const data = await leadsService.getAll(filters)
       setLeads(data.leads)
@@ -67,7 +59,11 @@ export function LeadsPage() {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [filters])
+
+  useEffect(() => {
+    loadLeads()
+  }, [loadLeads])
 
   const handleCreateLead = async () => {
     try {

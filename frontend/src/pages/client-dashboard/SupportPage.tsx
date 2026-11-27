@@ -12,7 +12,6 @@ import {
   Clock,
   CheckCircle,
   AlertCircle,
-  MoreHorizontal,
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/Button'

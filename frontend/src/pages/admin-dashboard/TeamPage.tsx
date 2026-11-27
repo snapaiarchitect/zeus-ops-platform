@@ -3,10 +3,8 @@ import { analyticsService } from '@/services/analytics.service'
 import type { TeamMemberStats } from '@/types/analytics'
 import { Button } from '@/components/ui/Button'
 import { 
-  Users, 
   CheckCircle, 
   Clock, 
-  AlertCircle,
   Target,
   TrendingUp,
   Calendar,

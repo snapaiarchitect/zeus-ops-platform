@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { tasksService } from '@/services/tasks.service'
-import { Task, TaskStatus, TaskPriority } from '@/types/task'
+import { Task, TaskStatus, TaskPriority, TaskCategory } from '@/types/task'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/Dialog'
@@ -8,15 +8,12 @@ import { DataTable } from '@/components/ui/DataTable'
 import { 
   Plus, 
   Search,
-  Filter,
   CheckCircle,
   Circle,
   Clock,
   AlertCircle,
   PauseCircle,
-  User,
-  Calendar,
-  Tag
+  Calendar
 } from 'lucide-react'
 
 const TASK_STATUSES: { id: TaskStatus; label: string; icon: typeof Circle; color: string }[] = [
@@ -57,17 +54,13 @@ export function AdminTasksPage() {
     description: '',
     status: 'todo' as TaskStatus,
     priority: 'medium' as TaskPriority,
-    category: 'internal' as const,
+    category: 'internal' as TaskCategory,
     dueDate: '',
     estimatedHours: '',
     assignedTo: ''
   })
 
-  useEffect(() => {
-    loadTasks()
-  }, [filters])
-
-  const loadTasks = async () => {
+  const loadTasks = useCallback(async () => {
     try {
       const data = await tasksService.getAll(filters)
       setTasks(data.tasks)
@@ -76,7 +69,11 @@ export function AdminTasksPage() {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [filters])
+
+  useEffect(() => {
+    loadTasks()
+  }, [loadTasks])
 
   const handleCreateTask = async () => {
     try {
@@ -338,7 +335,7 @@ export function AdminTasksPage() {
             </div>
             <select
               value={newTask.category}
-              onChange={(e) => setNewTask({ ...newTask, category: e.target.value as any })}
+              onChange={(e) => setNewTask({ ...newTask, category: e.target.value as TaskCategory })}
               className="w-full bg-[#0a0a0f] border border-white/10 rounded-lg px-3 py-2 text-slate-300"
             >
               {CATEGORIES.map(c => (

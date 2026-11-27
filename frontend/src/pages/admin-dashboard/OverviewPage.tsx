@@ -4,7 +4,6 @@ import { useAuth } from '@/hooks/useAuth'
 import { analyticsService } from '@/services/analytics.service'
 import { 
   Users, 
-  TrendingUp, 
   DollarSign, 
   Calendar, 
   CheckCircle, 

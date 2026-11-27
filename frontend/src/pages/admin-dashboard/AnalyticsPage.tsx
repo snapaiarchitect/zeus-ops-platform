@@ -4,12 +4,9 @@ import type { DashboardSummary } from '@/types/analytics'
 import { Button } from '@/components/ui/Button'
 import { 
   TrendingUp, 
-  TrendingDown,
   Users,
   DollarSign,
   Target,
-  Calendar,
-  ArrowUpRight,
   Download
 } from 'lucide-react'
 
